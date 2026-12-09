@@ -44,11 +44,20 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- .Values.backup.existingSecret | default (printf "%s-backup" (include "registry.fullname" .)) -}}
 {{- end -}}
 
+{{- define "registry.host" -}}
+{{- if .Values.route.enabled -}}
+{{- .Values.route.host -}}
+{{- else if .Values.ingress.enabled -}}
+{{- .Values.ingress.host -}}
+{{- end -}}
+{{- end -}}
+
 {{- define "registry.config" -}}
 {{- $cfg := deepCopy .Values.config -}}
 {{- $server := get $cfg "server" | default (dict) -}}
-{{- if and .Values.ingress.enabled (not (get $server "public_url")) -}}
-{{- $_ := set $server "public_url" (printf "https://%s" .Values.ingress.host) -}}
+{{- $host := include "registry.host" . -}}
+{{- if and $host (not (get $server "public_url")) -}}
+{{- $_ := set $server "public_url" (printf "https://%s" $host) -}}
 {{- $_ := set $cfg "server" $server -}}
 {{- end -}}
 {{- toYaml $cfg -}}

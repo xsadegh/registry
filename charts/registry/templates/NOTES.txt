@@ -4,9 +4,10 @@ The registry is starting.
 
    kubectl logs -n {{ .Release.Namespace }} deploy/{{ include "registry.fullname" . }} | grep setup_code
 
-{{- if .Values.ingress.enabled }}
+{{- $host := include "registry.host" . }}
+{{- if $host }}
 
-2. Open https://{{ .Values.ingress.host }}/setup and enter the code.
+2. Open https://{{ $host }}/setup and enter the code.
 {{- else }}
 
 2. Forward a local port to the registry:

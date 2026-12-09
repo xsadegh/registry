@@ -49,6 +49,15 @@ ingress:
     nginx.ingress.kubernetes.io/proxy-read-timeout: "900"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "900"
 
+route:
+  enabled: false
+  host: registry.example.com
+  gateway:
+    name: ""
+    namespace: ""
+    sectionName: ""
+  timeout: 1h
+
 resources: {}
 
 podAnnotations: {}

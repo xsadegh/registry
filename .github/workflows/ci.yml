@@ -58,3 +58,9 @@ jobs:
             --set config.storage.s3.region=us-east-1 \
             --set s3.accessKey=key --set s3.secretKey=secret \
             --set ingress.enabled=true > /dev/null
+      - name: Render with a Gateway API route
+        run: |
+          helm template registry charts/registry \
+            --set route.enabled=true \
+            --set route.gateway.name=public \
+            --set route.gateway.namespace=envoy-system > /dev/null
