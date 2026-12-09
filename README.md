@@ -109,9 +109,22 @@ helm install registry ./charts/registry --set image.repository=ghcr.io/<owner>/r
 
 After the install, the chart prints the steps to read the setup code.
 
-The values under `config` go into the configuration file as they are. If the ingress is on and `config.server.public_url` is empty, the chart sets it to `https://` and the ingress host.
+The values under `config` go into the configuration file as they are. If the ingress or the route is on and `config.server.public_url` is empty, the chart sets it to `https://` and that host.
 
 The default ingress annotations are for ingress-nginx. They remove the body size limit, turn off request buffering, and set the timeouts to 15 minutes.
+
+To use the Gateway API in place of an Ingress, turn on the route. The chart then makes an HTTPRoute on the Gateway that you name:
+
+```yaml
+route:
+  enabled: true
+  host: registry.example.com
+  gateway:
+    name: public
+    namespace: envoy-system
+```
+
+The route sets a request timeout of 1 hour (`route.timeout`), so a large layer can finish. To use the default timeout of your Gateway, set `route.timeout` to an empty string. If the route is on, the chart takes `config.server.public_url` from `route.host`.
 
 With the filesystem driver, the chart creates a volume claim of 50 GiB. The claim stays after `helm uninstall`, so you do not lose images by accident.
 
