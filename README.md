@@ -118,7 +118,8 @@ To use the Gateway API in place of an Ingress, turn on the route. The chart then
 ```yaml
 route:
   enabled: true
-  host: registry.example.com
+  hosts:
+    - registry.example.com
   gateway:
     name: public
     namespace: envoy-system
@@ -126,7 +127,7 @@ route:
 
 The route sets a request timeout of 1 hour (`route.timeout`), so a large layer can finish. To use the default timeout of your Gateway, set `route.timeout` to an empty string.
 
-To serve the registry on more hosts, list them in `route.extraHosts`. The chart adds them to `config.server.hosts` after `route.host`. Each host gives clients its own token address, so a client does not need the other hosts to log in or to pull.
+To serve the registry on more hosts, add them to `route.hosts`. The chart copies the list to `config.server.hosts`. Each host gives clients its own token address, so a client does not need the other hosts to log in or to pull. Requests for any other host get the address of the first one.
 
 With the filesystem driver, the chart creates a volume claim of 50 GiB. The claim stays after `helm uninstall`, so you do not lose images by accident.
 
