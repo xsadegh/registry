@@ -51,8 +51,8 @@ ingress:
 
 route:
   enabled: false
-  host: registry.example.com
-  extraHosts: []
+  hosts:
+    - registry.example.com
   gateway:
     name: ""
     namespace: ""

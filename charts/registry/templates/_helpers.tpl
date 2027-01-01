@@ -46,7 +46,10 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 
 {{- define "registry.host" -}}
 {{- if .Values.route.enabled -}}
-{{- .Values.route.host -}}
+{{- if or .Values.route.host .Values.route.extraHosts -}}
+{{- fail "route.hosts replaces route.host and route.extraHosts" -}}
+{{- end -}}
+{{- first (required "route.hosts is required when route.enabled is true" .Values.route.hosts) -}}
 {{- else if .Values.ingress.enabled -}}
 {{- .Values.ingress.host -}}
 {{- end -}}
@@ -57,8 +60,7 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- $server := get $cfg "server" | default (dict) -}}
 {{- $host := include "registry.host" . -}}
 {{- if and $host (not (get $server "hosts")) -}}
-{{- $extra := ternary .Values.route.extraHosts list .Values.route.enabled -}}
-{{- $_ := set $server "hosts" (prepend ($extra | default list) $host) -}}
+{{- $_ := set $server "hosts" (ternary .Values.route.hosts (list $host) .Values.route.enabled) -}}
 {{- $_ := set $cfg "server" $server -}}
 {{- end -}}
 {{- toYaml $cfg -}}

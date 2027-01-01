@@ -15,8 +15,7 @@ spec:
       sectionName: {{ . }}
       {{- end }}
   hostnames:
-    - {{ .Values.route.host | quote }}
-    {{- range .Values.route.extraHosts }}
+    {{- range .Values.route.hosts }}
     - {{ . | quote }}
     {{- end }}
   rules:
