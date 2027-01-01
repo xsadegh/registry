@@ -11,7 +11,7 @@ docker build -t registry .
 ```
 
 ```bash
-docker run -d --name registry -p 5000:5000 -v registry-data:/data -e PUBLIC_URL=https://registry.example.com registry
+docker run -d --name registry -p 5000:5000 -v registry-data:/data -e HOSTS=registry.example.com registry
 ```
 
 To run it without Docker, use Go 1.27.5 or later:
@@ -71,7 +71,7 @@ The images, the account, and the tokens are then available again. To move the im
 
 The server does not need TLS. It serves plain HTTP unless you set `TLS_CERT` and `TLS_KEY`. Docker needs HTTPS for a registry that is not on `localhost`. A reverse proxy or a CDN in front of the registry can supply HTTPS.
 
-If a proxy or a CDN is in front of the registry, set `PUBLIC_URL` to the external URL. Docker gets its tokens from `PUBLIC_URL/token`.
+If a proxy or a CDN is in front of the registry, set `HOSTS` to the external host name, without `https://`. Docker gets its tokens from `https://<host>/token`.
 
 Before you put the registry behind a CDN, read these limits:
 
@@ -109,7 +109,7 @@ helm install registry ./charts/registry --set image.repository=ghcr.io/<owner>/r
 
 After the install, the chart prints the steps to read the setup code.
 
-The values under `config` go into the configuration file as they are. If the ingress or the route is on and `config.server.public_url` is empty, the chart sets it to `https://` and that host.
+The values under `config` go into the configuration file as they are. If the ingress or the route is on and `config.server.hosts` is empty, the chart fills the list with the host of the route or the ingress.
 
 The default ingress annotations are for ingress-nginx. They remove the body size limit, turn off request buffering, and set the timeouts to 15 minutes.
 
@@ -124,9 +124,9 @@ route:
     namespace: envoy-system
 ```
 
-The route sets a request timeout of 1 hour (`route.timeout`), so a large layer can finish. To use the default timeout of your Gateway, set `route.timeout` to an empty string. If the route is on, the chart takes `config.server.public_url` from `route.host`.
+The route sets a request timeout of 1 hour (`route.timeout`), so a large layer can finish. To use the default timeout of your Gateway, set `route.timeout` to an empty string.
 
-To serve the registry on more hosts, list them in `route.extraHosts`. Clients on those hosts still get their tokens from `route.host`, so they must be able to reach both hosts.
+To serve the registry on more hosts, list them in `route.extraHosts`. The chart adds them to `config.server.hosts` after `route.host`. Each host gives clients its own token address, so a client does not need the other hosts to log in or to pull.
 
 With the filesystem driver, the chart creates a volume claim of 50 GiB. The claim stays after `helm uninstall`, so you do not lose images by accident.
 
@@ -162,7 +162,7 @@ To use a file, give its path with `-config` or with the `CONFIG_FILE` variable. 
 
 ```yaml
 server:
-  public_url: https://registry.example.com
+  hosts: [registry.example.com]
 log:
   format: console
 storage:
@@ -178,7 +178,7 @@ If a key is unknown or a value is not valid, the server stops at start.
 | Key | Variable | Default | Meaning |
 | --- | --- | --- | --- |
 | `server.addr` | `ADDR` | `:5000` | The address that the server listens on. |
-| `server.public_url` | `PUBLIC_URL` | From the request | The external URL, for example `https://registry.example.com`. |
+| `server.hosts` | `HOSTS` | From the request | The public host names, without `https://`, for example `registry.example.com,mirror.example.com`. Each one gives clients its own token address with `https`. Other requests get the address of the first one. |
 | `server.tls_cert`, `server.tls_key` | `TLS_CERT`, `TLS_KEY` | Empty | Certificate and key files for HTTPS. |
 | `log.level` | `LOG_LEVEL` | `info` | `debug`, `info`, `warn`, or `error`. |
 | `log.format` | `LOG_FORMAT` | `json` | `json` or `console`. |
