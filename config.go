@@ -4,6 +4,7 @@ import (
 	"bytes"
 	_ "embed"
 	"errors"
+	"fmt"
 	"os"
 	"strings"
 
@@ -30,10 +31,10 @@ func (b BackupConfig) enabled() bool {
 }
 
 type ServerConfig struct {
-	Addr      string `yaml:"addr"`
-	PublicURL string `yaml:"public_url"`
-	TLSCert   string `yaml:"tls_cert"`
-	TLSKey    string `yaml:"tls_key"`
+	Addr    string   `yaml:"addr"`
+	Hosts   []string `yaml:"hosts"`
+	TLSCert string   `yaml:"tls_cert"`
+	TLSKey  string   `yaml:"tls_key"`
 }
 
 type LogConfig struct {
@@ -74,7 +75,7 @@ func loadConfig(path string) (Config, error) {
 	if err := y.Get(config.Root).Populate(&c); err != nil {
 		return c, err
 	}
-	c.Server.PublicURL = strings.TrimSuffix(c.Server.PublicURL, "/")
+	c.Server.Hosts = strings.FieldsFunc(strings.Join(c.Server.Hosts, ","), func(r rune) bool { return r == ',' || r == ' ' })
 	return c, c.validate()
 }
 
@@ -84,6 +85,11 @@ func (c Config) validate() error {
 	}
 	if c.Log.Format != "json" && c.Log.Format != "console" {
 		return errors.New("log.format must be json or console")
+	}
+	for _, h := range c.Server.Hosts {
+		if strings.Contains(h, "/") {
+			return fmt.Errorf("server.hosts has %q, use host names such as registry.example.com", h)
+		}
 	}
 	if (c.Server.TLSCert == "") != (c.Server.TLSKey == "") {
 		return errors.New("set both server.tls_cert and server.tls_key, or neither")

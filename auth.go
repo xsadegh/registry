@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"net/url"
 	"regexp"
 	"strconv"
 	"strings"
@@ -57,24 +56,27 @@ func (s *server) verify(kind, signed string) (string, bool) {
 }
 
 func (s *server) host(r *http.Request) string {
-	if u, err := url.Parse(s.cfg.Server.PublicURL); err == nil && u.Host != "" {
-		return u.Host
+	hosts := s.cfg.Server.Hosts
+	for _, h := range hosts {
+		if strings.EqualFold(h, r.Host) {
+			return h
+		}
+	}
+	if len(hosts) > 0 {
+		return hosts[0]
 	}
 	return r.Host
 }
 
 func (s *server) secure(r *http.Request) bool {
-	return r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https" || strings.HasPrefix(s.cfg.Server.PublicURL, "https://")
+	return r.TLS != nil || len(s.cfg.Server.Hosts) > 0 || r.Header.Get("X-Forwarded-Proto") == "https"
 }
 
 func (s *server) baseURL(r *http.Request) string {
-	if s.cfg.Server.PublicURL != "" {
-		return s.cfg.Server.PublicURL
-	}
 	if s.secure(r) {
-		return "https://" + r.Host
+		return "https://" + s.host(r)
 	}
-	return "http://" + r.Host
+	return "http://" + s.host(r)
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

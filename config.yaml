@@ -4,7 +4,8 @@ log:
 
 server:
   addr: ${ADDR::5000}
-  public_url: ${PUBLIC_URL:""}
+  hosts:
+    - ${HOSTS:""}
   tls_cert: ${TLS_CERT:""}
   tls_key: ${TLS_KEY:""}
 

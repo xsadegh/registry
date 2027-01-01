@@ -56,8 +56,9 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- $cfg := deepCopy .Values.config -}}
 {{- $server := get $cfg "server" | default (dict) -}}
 {{- $host := include "registry.host" . -}}
-{{- if and $host (not (get $server "public_url")) -}}
-{{- $_ := set $server "public_url" (printf "https://%s" $host) -}}
+{{- if and $host (not (get $server "hosts")) -}}
+{{- $extra := ternary .Values.route.extraHosts list .Values.route.enabled -}}
+{{- $_ := set $server "hosts" (prepend ($extra | default list) $host) -}}
 {{- $_ := set $cfg "server" $server -}}
 {{- end -}}
 {{- toYaml $cfg -}}
