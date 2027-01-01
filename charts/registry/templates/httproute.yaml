@@ -16,6 +16,9 @@ spec:
       {{- end }}
   hostnames:
     - {{ .Values.route.host | quote }}
+    {{- range .Values.route.extraHosts }}
+    - {{ . | quote }}
+    {{- end }}
   rules:
     - backendRefs:
         - name: {{ include "registry.fullname" . }}
