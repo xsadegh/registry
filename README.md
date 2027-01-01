@@ -126,6 +126,8 @@ route:
 
 The route sets a request timeout of 1 hour (`route.timeout`), so a large layer can finish. To use the default timeout of your Gateway, set `route.timeout` to an empty string. If the route is on, the chart takes `config.server.public_url` from `route.host`.
 
+To serve the registry on more hosts, list them in `route.extraHosts`. Clients on those hosts still get their tokens from `route.host`, so they must be able to reach both hosts.
+
 With the filesystem driver, the chart creates a volume claim of 50 GiB. The claim stays after `helm uninstall`, so you do not lose images by accident.
 
 To use S3, set `config.storage.driver` to `s3` and set the bucket under `config.storage.s3`. For the credentials, do one of these:
