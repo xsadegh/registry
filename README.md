@@ -14,7 +14,7 @@ docker build -t registry .
 docker run -d --name registry -p 5000:5000 -v registry-data:/data -e PUBLIC_URL=https://registry.example.com registry
 ```
 
-To run it without Docker, use Go 1.27.2 or later:
+To run it without Docker, use Go 1.27.5 or later:
 
 ```bash
 go run .
